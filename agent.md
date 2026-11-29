@@ -69,10 +69,12 @@ cargo check --no-default-features
   branch.
 - A change to the YAML format is `schema_guard_tokio`'s (`src/schema.yaml` there), not sge's.
 
-## State on 2026-11-21
+## State on 2026-11-23
 
-- schema_guard_tokio ^2.5.0, uncommitted (a local `.cargo/config.toml` patch, in `.git/info/exclude`, until 2.5.0
-  is published): a table's `security: {schemaPath, alias, softDelete}` (the key `labac` before) deploys through sg as any
+- sge 2.5.0 on schema_guard_tokio 2.5.0 from crates.io (both published; the local patch is gone). The help of
+  `--schema_deploy` (`src/i18n/*_clc.yaml`, six languages) and the README's "YT Cluster" say the `security=`
+  option. The three `security_*` helpers of `lib.rs` are the postgres feature's, as `migration_options` is: the
+  sqlite and mysql builds have neither. A table's `security: {schemaPath, alias, softDelete}` (the key `labac` before) deploys through sg as any
   other part of a YAML; a dump of a database writes back the declarations its registry (`labac.tables`) holds,
   an alias left out where it is the entity's own. The struct literals of `Table` and `PgTable` took `security`.
   sge builds its `MigrationOptions` with sg's builder. The mode is the deploy's: `sg_migration` takes

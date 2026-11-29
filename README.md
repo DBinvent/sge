@@ -416,6 +416,13 @@ release.
 | `yt_cluster` | read the cluster's `C sg_migration` row. Default `false`. |
 | `yt_config_table` | the cluster config table. Default `public.yt_config`. |
 
+`sg_migration` holds SchemaGuard's migration options, comma separated: `with_size_cut`,
+`with_index_drop`, `with_trigger_drop`, `exclude_triggers`, `with_revoke`, `without_failfast`,
+`with_ddl_retry`, and `security=lsr` or `security=rls` - a table's `security` declarations
+(row access, schema_guard_tokio 2.5) deployed for ytproxy's rewrite or as PostgreSQL's
+row-level security. Not said, or `off`, nothing of them is deployed; a word that is no mode is
+taken as off and said in the log.
+
 > #### ⚠ Migrations rolled this way must be backward compatible
 >
 > **A rolling migration means the cluster runs a mixed schema for the duration

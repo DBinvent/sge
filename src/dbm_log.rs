@@ -715,6 +715,8 @@ impl LoadResult {
             let mut ytables = OrderedHashMap::new();
             for  table in &tables {
                 let mut yt = Table {
+                    // [sg-tokio] 2.6: no label admin - a table read from the database declares none
+                    label_admin: String::new(),
                     // [sg-tokio] templating: this table is a concrete definition,
                     // not a template, and inherits from none
                     is_template: None,
@@ -737,6 +739,8 @@ impl LoadResult {
                 columns.sort_by_key(|a| a.sort_order);
                 for c in columns {
                     let yc = Column {
+                        // [sg-tokio] 2.6: not an encrypted column - the database does not say so
+                        encrypted: None,
                         // [sg-tokio] partitioning: the history table is not partitioned
                         partition_by: None,
                         name: c.column_name,

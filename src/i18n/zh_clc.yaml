@@ -198,9 +198,10 @@ args:
         long: schema_deploy
         default_value: "*"
         help: |
-            选取 (S)chema 文件 — 要部署的模式，直到目标版本（* 表示全部）。
+            选取 (S)chema 文件 - 要部署的模式，直到目标版本（* 表示全部）。
             解析 YAML 模式文件，与数据库的 information schema 比较，并为表添加缺少的列。
             已有的列不会被修改或删除。
+            表的 `security`（谁能访问哪些行：schema_guard 的行访问）在迁移选项指定模式时一并部署：`sg_migration` 中的 `security=lsr` 或 `security=rls`（使用 `yt_cluster` 时为集群的那一行）；未指定则不部署。
 
             用 '--target' 设定迁移的默认值。
     - checksum:

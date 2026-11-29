@@ -2863,7 +2863,7 @@ dependencies = [
 
 [[package]]
 name = "schema_guard"
-version = "2.5.0"
+version = "2.5.1"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -2902,9 +2902,9 @@ dependencies = [
 
 [[package]]
 name = "schema_guard_tokio"
-version = "2.5.0"
+version = "2.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "911044f629937aa65c5b0fc7ae7f3a861e69bea50aca96275be46c2ed2b9fd0f"
+checksum = "e0f08712df51681e9f8f5ec8815055c809f463b17a8ab0b035f503de1193f00e"
 dependencies = [
  "lazy_static",
  "regex",
@@ -4011,9 +4011,9 @@ dependencies = [
 
 [[package]]
 name = "turso"
-version = "0.9.0-pre.5"
+version = "0.9.0-pre.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8cc8669a358e10f28c5e2ee76bdfa066cdcac0f72cd8c45c68327b7ba5fb2fbc"
+checksum = "5dd11f4a5be301eff04f7894ed8062260663efded2da27016f550558898474fd"
 dependencies = [
  "mimalloc",
  "thiserror",
@@ -4026,9 +4026,9 @@ dependencies = [
 
 [[package]]
 name = "turso_core"
-version = "0.9.0-pre.5"
+version = "0.9.0-pre.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5ebf594e16cd6f555d7514c234b6bb8a9e149225aed3d2e54df0fc07c2383c1b"
+checksum = "30b02af98f9a6b265acffe2d170e999ff48f62a0349033ad74f2754734d1ef39"
 dependencies = [
  "aegis",
  "aes",
@@ -4103,9 +4103,9 @@ dependencies = [
 
 [[package]]
 name = "turso_ext"
-version = "0.9.0-pre.5"
+version = "0.9.0-pre.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "29e5a6321da2420c23204a77f6b730f03d0b6c011074a0019578dd374ff42655"
+checksum = "12959949a046a92827d8a3ece2d1764248f1f74e497dcdb321448313634ec1fd"
 dependencies = [
  "chrono",
  "getrandom 0.4.3",
@@ -4114,9 +4114,9 @@ dependencies = [
 
 [[package]]
 name = "turso_macros"
-version = "0.9.0-pre.5"
+version = "0.9.0-pre.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3597357d0d0d16a2c68725b2966a7f012771de73e08cb124176dd143cab63da0"
+checksum = "e4f4ef4c8d6c2a0d4282efef579c531e1e656185fdc92dc77f800a45f85d1a84"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -4125,9 +4125,9 @@ dependencies = [
 
 [[package]]
 name = "turso_parser"
-version = "0.9.0-pre.5"
+version = "0.9.0-pre.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2ab9985aa5c1f24b617ca43d3694b4338d56c6a841bdcb1b9fe61db6b68bcdb8"
+checksum = "01870b35650c2727f06e7dfdd54900f1ab2bb62d365279ba228dc1a53ab660c2"
 dependencies = [
  "bitflags 2.13.2",
  "memchr",
@@ -4140,9 +4140,9 @@ dependencies = [
 
 [[package]]
 name = "turso_sdk_kit"
-version = "0.9.0-pre.5"
+version = "0.9.0-pre.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "22c09dff556e80047b3ecadddbbba19862d138935a8658828d34917e31d66e1a"
+checksum = "5d9fc0ffbdd2c4dde0369005e9ac2b000c713bdc15b87e59ab072441e9cf6ca7"
 dependencies = [
  "bindgen",
  "env_logger",
@@ -4159,9 +4159,9 @@ dependencies = [
 
 [[package]]
 name = "turso_sdk_kit_macros"
-version = "0.9.0-pre.5"
+version = "0.9.0-pre.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "55c30e7d5291a8641085ffe7e767bc6950922576cce838c6ba295b181ba47d71"
+checksum = "a38943d7595f272e6d7affdf5da7e8713a2441bc046202f27850db9b385bf59a"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -4170,9 +4170,9 @@ dependencies = [
 
 [[package]]
 name = "turso_sqlite"
-version = "0.9.0-pre.5"
+version = "0.9.0-pre.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a0abc3f05e2c856fc75a83f5b3f8b39c71366fd522b92361ebc8f8f1b530fc2b"
+checksum = "f4da37d56da5cf1b6572fd668c9acd593f6d1d46934dd059ff62831a39eddcc6"
 dependencies = [
  "turso_core",
  "turso_parser",
@@ -4180,10 +4180,11 @@ dependencies = [
 
 [[package]]
 name = "turso_sync_engine"
-version = "0.9.0-pre.5"
+version = "0.9.0-pre.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "24075562d79d8f2238128bd9f7a04e5c2152a0ac09e6009161d4189c4bf14735"
+checksum = "e065035404f4c169a8259b0f590c3fed4e0ed1a601a504d02af3b4d6a332b675"
 dependencies = [
+ "aristo",
  "base64 0.22.1",
  "bytes",
  "crc32c",
@@ -4204,9 +4205,9 @@ dependencies = [
 
 [[package]]
 name = "turso_sync_sdk_kit"
-version = "0.9.0-pre.5"
+version = "0.9.0-pre.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f3f4f24b0bb90991cb9c66331ba972851f7d609433cd453d0f9f915e1a74d15c"
+checksum = "8becdcb37c5b1a6eefc3f86af101d9feb6763a321e20dda9ededbfb4e636a384"
 dependencies = [
  "bindgen",
  "env_logger",

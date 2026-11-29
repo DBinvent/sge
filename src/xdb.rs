@@ -205,9 +205,13 @@ pub fn snapshot(info: InfoSchemaType, source: &Source) -> Result<String, String>
                         foreign_key: c.fk.clone().map(|f| ForeignKey { references: f.0, sql: String::new() }),
                     }),
                     description: String::new(), sql: String::new(), index, partition_by: None,
+                    // [sg-tokio] 2.6: not an encrypted column - the database does not say so
+                    encrypted: None,
                 });
             }
             let _ = ytables.append(Table {
+                // [sg-tokio] 2.6: no label admin - a table read from the database declares none
+                label_admin: String::new(),
                 table_name: t.table_name.clone(), description: String::new(), transaction: String::new(), sql: String::new(),
                 constraint: String::new(), columns, triggers: OrderedHashMap::new(), data_file: None, data: vec![],
                 owner: String::new(), grant: vec![], is_template: None, use_templates: vec![], security: None,

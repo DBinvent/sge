@@ -1197,6 +1197,8 @@ Boston,United States,\"4628910\"\"\"
         columns.append(Column::newt("ends_at", "date", false, true));
         columns.append(Column::newt("cap", "varchar", false, true));
         Table {
+            // [sg-tokio] 2.6: no label admin, no encrypted column - what sge writes declares neither
+            label_admin: String::new(),
             // [sg-tokio] a plain table, not a template
             is_template: None,
             use_templates: vec![],

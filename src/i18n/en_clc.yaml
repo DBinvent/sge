@@ -196,6 +196,7 @@ args:
             Scan for files to perform deploy (S)chema scripts, i.e. target schema files to deploy, up to the target version (* - means all).
             Yaml schema files will be parsed, compared with DB information schema and tables will append with missing columns.
             Existing columns will not change or be deleted.
+            A table's `security` (who reaches which rows: schema_guard's row access) is deployed too when the migration options say a mode: `security=lsr` or `security=rls` in `sg_migration` (the cluster's row with `yt_cluster`); not said, it is not.
 
             Use '--target' to set the default value for the migration.
     - checksum:

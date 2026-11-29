@@ -19,7 +19,7 @@ use schema_guard_tokio::changes::Changes;
 use sqlparser::ast::{
     AlterIndexOperation, AlterTableOperation, CommentObject, ConflictTarget, Expr, FromTable, GrantObjects, Ident, Insert,
     ObjectName, ObjectNamePart, ObjectType, OnConflict, OnConflictAction, OnInsert, Query, RenameTableNameKind, SchemaName,
-    SetExpr, Statement, TableFactor, TableObject, TableWithJoins, Update, UpdateTableFromKind,
+    SequenceOptions, SetExpr, Statement, TableFactor, TableObject, TableWithJoins, Update, UpdateTableFromKind,
 };
 use sqlparser::dialect::PostgreSqlDialect;
 use sqlparser::parser::Parser;
@@ -1103,6 +1103,13 @@ impl<'a> Reader<'a> {
             let lower = t.to_lowercase();
             if lower.starts_with("copy ") && lower.contains(" from stdin") {
                 copy = true;
+                // sqlparser 0.64's tokenizer reads a COPY ... FROM STDIN's data up to the next
+                // "\." line - which, with the data, is left out here: the COPY is read on its own,
+                // what came before it first, so no statement after it is taken for its data
+                let before = std::mem::take(&mut sql);
+                self.statements(&before);
+                self.statements(&format!("{}\n", ends_statement(line)));
+                continue;
             }
             sql.push_str(&ends_statement(line));
             sql.push('\n');
@@ -1487,11 +1494,16 @@ impl<'a> Reader<'a> {
                 let on = self.on_of(&n);
                 self.ddl_if(on, format!("alter index {}", last_part(name)), vec![], made);
             }
-            Statement::CreateSequence { name: n, owned_by, if_not_exists, .. } => {
+            Statement::CreateSequence { name: n, sequence_options, if_not_exists, .. } => {
                 let seq = self.name(n);
                 let me = Object::Relation(seq.clone());
                 let when = if *if_not_exists { vec![(me.clone(), false, self.find(n, true))] } else { vec![] };
-                match owned_by.as_ref().map(|o| self.name(o)) {
+                // sqlparser 0.64: OWNED BY is one of the sequence's options (OWNED BY NONE: no owner)
+                let owned_by = sequence_options.iter().find_map(|o| match o {
+                    SequenceOptions::OwnedBy(Some(t)) => Some(t),
+                    _ => None,
+                });
+                match owned_by.map(|o| self.name(o)) {
                     Some(col) => {
                         let t = col.rsplit_once('.').map(|(t, _)| t.to_string()).unwrap_or_default();
                         self.owners.sequences.insert(seq.clone(), t.clone());
@@ -1975,7 +1987,9 @@ fn writes(e: &SetExpr) -> bool {
 /// time; and what it does with those. None when they cannot be told
 fn keyed(i: &Insert, oc: &OnConflict) -> Option<(u64, Vec<String>, Conflict)> {
     let key = match &oc.conflict_target {
-        Some(ConflictTarget::Columns(c)) if !c.is_empty() => c,
+        // sqlparser 0.64: the columns with an optional WHERE of a partial unique index - one with a
+        // predicate conflicts only on the rows it covers, which a count of the keys cannot tell
+        Some(ConflictTarget::Columns { columns: c, predicate: None }) if !c.is_empty() => c,
         _ => return None,
     };
     let names: Vec<String> = i.columns.iter().map(last_part).collect();

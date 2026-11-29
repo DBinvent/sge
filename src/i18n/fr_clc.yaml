@@ -198,9 +198,10 @@ args:
         long: schema_deploy
         default_value: "*"
         help: |
-            Sélection des fichiers (S)chema — schémas à déployer, jusqu'à la version cible (* — tous).
+            Sélection des fichiers (S)chema - schémas à déployer, jusqu'à la version cible (* - tous).
             Les fichiers de schéma YAML sont analysés, comparés à l'information schema de la base, et les colonnes manquantes sont ajoutées aux tables.
             Les colonnes existantes ne sont ni modifiées ni supprimées.
+            La `security` d'une table (qui atteint quelles lignes : l'accès aux lignes de schema_guard) est déployée aussi quand les options de migration disent un mode : `security=lsr` ou `security=rls` dans `sg_migration` (la ligne du cluster avec `yt_cluster`) ; sinon, non.
 
             '--target' définit la valeur par défaut pour la migration.
     - checksum:

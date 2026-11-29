@@ -198,9 +198,10 @@ args:
         long: schema_deploy
         default_value: "*"
         help: |
-            Auswahl der (S)chema-Dateien — bereitzustellende Schemas, bis zur Zielversion (* — alle).
+            Auswahl der (S)chema-Dateien - bereitzustellende Schemas, bis zur Zielversion (* - alle).
             YAML-Schemadateien werden eingelesen, mit dem Information Schema der Datenbank verglichen, und fehlende Spalten werden den Tabellen hinzugefügt.
             Vorhandene Spalten werden weder geändert noch gelöscht.
+            Die `security` einer Tabelle (wer welche Zeilen erreicht: der Zeilenzugriff von schema_guard) wird mit bereitgestellt, wenn die Migrationsoptionen einen Modus nennen: `security=lsr` oder `security=rls` in `sg_migration` (mit `yt_cluster` die Zeile des Clusters); sonst nicht.
 
             '--target' legt den Standardwert für die Migration fest.
     - checksum:
