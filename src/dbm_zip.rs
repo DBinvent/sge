@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! [zip] A zip archive as a script source - and the shape a blob or S3 source takes.
 //!
 //! `source_zip` names an archive. A `migrate` or `prepare` run unpacks it into

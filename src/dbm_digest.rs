@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! [plan] What migrate would change, for a review (`sge plan`): per table, the scripts
 //! that change it - DDL with its columns, DML with the rows it changes. A schema file's
 //! and sge's history table's from the changes schema_guard's dry run hands over, a data

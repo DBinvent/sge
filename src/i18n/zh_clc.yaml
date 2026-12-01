@@ -95,6 +95,9 @@ subcommands:
     - info:
         about: "以 JSON 格式返回部署状态和版本标签。参见 '--info_format'。"
         help: "以 JSON 格式返回部署状态和版本标签。参见 '--info_format'。"
+    - diff:
+        about: "比较迁移前后的两个快照：差异文件，以及更改是否向后兼容。"
+        help: "读取快照 '--diff_before' 和 '--diff_after'（'sge snapshot' 在测试数据库上于迁移前后以 YAML 写出的文件），将差异文件写到标准输出，日志写到标准错误：每个快照标记的版本（其第一行：数据库最后的 V 版本及其 R 脚本的标签，来自 sge 的历史）、更改是否向后兼容以及逐行列出不兼容之处、向已有表添加的列，以及 diff-doc-rs 的补丁。兼容：添加表、列、索引（列可为 NULL 或有默认值）、扩展类型、去掉 NOT NULL。不兼容：删除或重命名表或列、添加无默认值的 NOT NULL 列、设置 NOT NULL、缩小或更改类型、更改主键、在已有列上添加外键或唯一索引。YT Cluster 逐个节点推出兼容的更改。参见 rollout.md。"
 args:
     - db_url:
         long: db_url
@@ -466,3 +469,11 @@ args:
         long: createlogdb_pwd
         takes_value: true
         help: "'Create LOGDB' 步骤所用用户的密码。未设置时使用 logdb_sslxxx。"
+    - diff_before:
+        long: diff_before
+        takes_value: true
+        help: "迁移前的快照，'sge snapshot' 以 YAML 写出的文件：由 'sge diff' 比较。"
+    - diff_after:
+        long: diff_after
+        takes_value: true
+        help: "迁移后的快照，'sge snapshot' 以 YAML 写出的文件：由 'sge diff' 比较。"

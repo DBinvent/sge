@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! sge (Schema Guard Enterprise): no unsafe code - the compiler holds it to that
 #![forbid(unsafe_code)]
 // [db] without a database's feature, the parts any database shares only (the config, the
@@ -61,6 +62,9 @@ pub mod dbm_etl;
 #[cfg(feature = "postgres")]
 /// [compare] two databases' schemas compared: a comprehensive diff's schema part, diff_data's the data
 pub mod dbm_compare;
+/// [rollout] a schema rollout across nodes: two snapshots' diff, marked with their versions, and
+/// whether the change is backward compatible - see `diff`
+pub mod dbm_rollout;
 
 #[cfg(feature = "postgres")]
 use crate::dbm_log::*;
@@ -273,7 +277,49 @@ pub async fn snapshot_text(cfg: ConfigMap, skip: &[String], log: &Logger) -> Res
     let mut client = connect("db_", &cfg, None, "loading data", log).await?;
     let mut db = client.transaction().await.map_err(|e| tr!("lib.begin", err = dbm_pg::pg(&e)))?;
     let etl = dbm_etl::Etl::from(&cfg)?;
-    LoadResult::load_schema_of(&etl, &mut db, Some(skip)).await?.format(etl.yaml_format)
+    let text = LoadResult::load_schema_of(&etl, &mut db, Some(skip)).await?.format(etl.yaml_format)?;
+    drop(db);
+    Ok(marked(text, etl.yaml_format, &cfg, log).await)
+}
+
+#[cfg(feature = "postgres")]
+/// [rollout] A YAML snapshot starts with its mark, the database's versions from sge's history
+/// (where the run writes it: the log database of a primary one); a history not read is said,
+/// and the snapshot is written all the same
+async fn marked(text: String, yaml: bool, cfg: &ConfigMap, log: &Logger) -> String {
+    if !yaml {
+        return text;
+    }
+    let read = async {
+        let client = connect(if cfg.is_primary() { "logdb_" } else { "db_" }, cfg, None, "mark", log).await?;
+        dbm_rollout::mark(&client, cfg).await
+    };
+    match read.await {
+        Ok(m) => format!("{}{}", m.unwrap_or_default().line(), text),
+        Err(e) => {
+            slog::warn!(log, "{}", tr!("rollout.no_mark", err = e));
+            text
+        }
+    }
+}
+
+/// [rollout] `diff`: the snapshots `--diff_before` and `--diff_after` - files `snapshot` wrote,
+/// before a migration and after it - as the diff file on standard output: their marks, whether
+/// the change is backward compatible and what is not, the columns added, diff-doc-rs's patch.
+/// The verdict is logged too
+pub async fn diff(cfg: ConfigMap, log: &Logger) -> Result<(), String> {
+    let read = |k: &str| -> Result<String, String> {
+        let f = cfg.get_opt(k).ok_or_else(|| tr!("rollout.no_file", option = k))?;
+        std::fs::read_to_string(&f).map_err(|e| tr!("rollout.file", file = f, err = e))
+    };
+    let r = dbm_rollout::diff(&read("diff_before")?, &read("diff_after")?)?;
+    print!("{}", r.to_yaml()?);
+    if r.compatible {
+        slog::info!(log, "{}", tr!("rollout.compatible"));
+    } else {
+        slog::warn!(log, "{}", tr!("rollout.incompatible", lines = r.incompatible.join("; ")));
+    }
+    Ok(())
 }
 
 #[cfg(feature = "postgres")]
@@ -1031,7 +1077,10 @@ pub async fn load(dump: bool, cfg: ConfigMap, log: &Logger) -> Result<(), String
         }
     }
     let result = if dump {
-        LoadResult::load(&etl, &mut db, log).await?.format(etl.yaml_format)
+        match LoadResult::load(&etl, &mut db, log).await?.format(etl.yaml_format) {
+            Ok(text) => Ok(marked(text, etl.yaml_format, &cfg, log).await),
+            e => e,
+        }
     } else {
         StatementLog::load_formatted(&cfg, &mut log_client).await
     };

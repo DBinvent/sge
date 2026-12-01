@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 use std::collections::HashMap;
 use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -16,7 +17,7 @@ use semver::Version;
 use std::fs::{File, OpenOptions};
 use std::time::Instant;
 use md5::{Digest, Md5};
-use schema_guard_tokio::column::{Column, Constr, ForeignKey};
+use schema_guard_tokio::column::{Column, Constr, ForeignKey, Index};
 use schema_guard_tokio::loader::PgTable;
 use schema_guard_tokio::schema::Schema;
 use schema_guard_tokio::table::Table;
@@ -630,7 +631,7 @@ fn find_single_transaction(file: &str) -> bool {
 
 /// Trim to limit
 #[inline]
-fn tlim(value: &str, max: usize) -> String {
+pub(crate) fn tlim(value: &str, max: usize) -> String {
     if value.len() >= max {
         value[0..max].into()
     } else {
@@ -738,6 +739,8 @@ impl LoadResult {
                 let mut columns = table.columns.values().cloned().collect::<Vec<PgColumnDfn>>();
                 columns.sort_by_key(|a| a.sort_order);
                 for c in columns {
+                    // [rollout] its index, so a snapshot shows one added or dropped
+                    let index = column_index(table, &c.column_name);
                     let yc = Column {
                         // [sg-tokio] 2.6: not an encrypted column - the database does not say so
                         encrypted: None,
@@ -755,7 +758,7 @@ impl LoadResult {
                         else { None },
                         description: c.column_comment.clone().unwrap_or("".to_string()),
                         sql: "".to_string(),
-                        index: None,
+                        index,
                     };
                     let _ = yt.columns.append(yc);
                 }
@@ -788,6 +791,37 @@ impl LoadResult {
 
 }
 // LoadResult
+
+/// [rollout] The index a column is in, as a schema file writes it: a column carries one, so
+/// its unique index first - of the fewest columns - then by name - a unique index added shows whatever else the column
+/// has; another index of a column with one is left out. Columns of one name make a composite
+/// index, in the table's column order. The primary key's is the column's `primaryKey`. An
+/// index's expression and WHERE are not read (the loader's); the collation is written when it
+/// is not the column's own
+fn column_index(table: &PgTable, column: &str) -> Option<Index> {
+    let mut ix = table.indexes.values()
+        .filter(|i| i.columns.iter().any(|c| c.column_name == column))
+        .collect::<Vec<_>>();
+    // the strictest first: a unique one, of the fewest columns
+    ix.sort_by(|a, b| b.is_unique.cmp(&a.is_unique).then(a.columns.len().cmp(&b.columns.len())).then(a.index_name.cmp(&b.index_name)));
+    let i = ix.first()?;
+    let c = i.columns.iter().find(|c| c.column_name == column)?;
+    let desc = c.order == "DESC";
+    Some(Index {
+        name: i.index_name.clone(),
+        unique: i.is_unique.then_some(true),
+        concurrently: None,
+        using: if i.index_method == "btree" { String::new() } else { i.index_method.clone() },
+        order: if desc { "DESC".to_string() } else { String::new() },
+        // PostgreSQL's default: NULLS LAST ascending, FIRST descending
+        nulls: match (desc, c.nulls.as_str()) {
+            (false, "FIRST") | (true, "LAST") => c.nulls.clone(),
+            _ => String::new(),
+        },
+        collate: if c.collation == "default" { String::new() } else { c.collation.clone() },
+        sql: String::new(),
+    })
+}
 
 // V1_1__sample_ddl.sql
 

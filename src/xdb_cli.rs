@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! [xdb] The command line sge-sqlite and sge-mysql share: the database, the directory, and what
 //! to do. sge's own options are PostgreSQL's (i18n/*_clc.yaml); these are the core's alone.
 use clap::{Arg, ArgAction, ArgMatches, Command};

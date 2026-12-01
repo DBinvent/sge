@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! [pg] Postgres's errors, said in one place.
 //!
 //! An error of the server's is its own message - in the language it was asked for

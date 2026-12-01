@@ -1,3 +1,18 @@
+```
+╔════════════════════════════╗
+║   ███████╗  ███████╗   2 2 ║
+║   ██╔═══██╗ ██╔═══██╗  0 0 ║
+║   ██║   ██║ ███████╔╝  1 2 ║
+║   ██║   ██║ ██╔═══██╗  9 6 ║
+║ _ ███████╔╝ ███████╔╝  _(c)║
+║(_)╚══════╝  ╚══════╝  | |  ║
+║___  ____   _____ _ __ | |_ ║
+║| | '_ \ \ / / _ \ '_ \| __|║
+║| | | | \ V /  __/ | | | |_ ║
+║|_|_| |_|\_/ \___|_| |_|\__|║
+╚════════════════════════════╝
+```
+
 # Schema Guard Enterprise \[sge\]
 
 [![crates.io](https://img.shields.io/crates/v/schema_guard.svg)](https://crates.io/crates/schema_guard)
@@ -95,6 +110,7 @@ sge -c sge.cfg prepare                         # create the history table only
 sge -c sge.cfg --snapshot_to=./schema snapshot # dump the schema as YAML
 sge -c sge.cfg --snapshot_format=superset --snapshot_to=./bi snapshot # ... as Apache Superset's import bundle
 sge -c sge.cfg info                            # the deployment status, as YAML
+sge --diff_before=before.yaml --diff_after=after.yaml diff > rollout.yaml # two snapshots' diff file: backward compatible or not
 sge help migrate                               # every option of a command
 ```
 
@@ -136,7 +152,11 @@ and the ETL around that, and a commit after each changed table with
 ### Schema snapshot restriction notice
 
  - Only column name and type, pk, will be created, but not null and fk constraint 
- - No indexes, constraint, special sql on table or column definition
+ - No CHECK constraint, special sql on table or column definition
+ - Indexes (2.6): each column's, one a column - a column in several shows its strictest
+   unique one; an index's expression and WHERE are not read
+ - A YAML snapshot starts with its mark (2.6), a comment: the database's last V version and
+   its R scripts' tag, from sge's history - `# sge-mark: {"version":"1.4","tag":"v1.4"}`
 
 ### Packages
 
@@ -451,6 +471,23 @@ taken as off and said in the log.
 > fact about application code, not about the database. Use expand/contract:
 > expand (compatible), deploy code, contract (compatible) - three rolls, each
 > individually safe.
+
+#### A migration's diff file (2.6)
+
+`sge diff` compares a snapshot taken before a migration with one taken after it - on a
+staging database, in a CI - and writes the diff file: the versions each snapshot is marked
+with, whether the schema change is backward compatible by the rules above and, a line each,
+what is not, the columns added to tables there before, and [diff-doc-rs](https://github.com/vkrinitsyn/diff-doc-rs)'s
+patch. It judges the schema; whether the code still reads a column is the code's. YT Cluster
+reads the file to roll a compatible change node by node - the design:
+[rollout.md](rollout.md).
+
+```
+sge -c staging.cfg --snapshot_to=before.yaml snapshot
+sge -c staging.cfg migrate
+sge -c staging.cfg --snapshot_to=after.yaml snapshot
+sge --diff_before=before.yaml --diff_after=after.yaml diff > rollout.yaml
+```
 
 ### Upgrading from rdbm
 

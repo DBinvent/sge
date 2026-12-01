@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! [xdb] sge for another database than PostgreSQL: the core of what sge does,
 //! for the binaries sge-sqlite and sge-mysql - a directory applied in sge's file order, each file
 //! once, kept in the same history table (`sge_history`); a plan (a dry run); a snapshot of the

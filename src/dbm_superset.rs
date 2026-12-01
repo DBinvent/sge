@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! [superset] `--snapshot_format=superset`: the snapshot as Apache Superset's import bundle
 //! (schema_guard_tokio's superset module, Superset 2.1 and later) - one dataset for each
 //! table the snapshot read. Superset connects to the database by `--superset_uri`, or by

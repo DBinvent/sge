@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 #![allow(unused, warnings)]
 
 extern crate sge;

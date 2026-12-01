@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! [git] A git repository as a script source.
 //!
 //! sge reads migration scripts from `source_dir`. When `source_git` is set the

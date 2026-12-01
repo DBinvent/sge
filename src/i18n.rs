@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 // TODO: --schema_transaction:
 //     - (column-TBD): perform all changes on a column per transaction.
 //     - (retry-TBD): try to obtain a lock perform changes repeatably - suitable on high load systems src/schema_guard:1308
@@ -139,7 +140,7 @@ mod tests {
     #[test]
     fn every_key_used_has_its_message_and_every_message_a_use() {
         let all = messages();
-        let is_key = |s: &str| ["lib.", "main.", "cfg.", "files.", "log.", "etl.", "git.", "zip.", "pg.", "digest.", "compare."].iter()
+        let is_key = |s: &str| ["lib.", "main.", "cfg.", "files.", "log.", "etl.", "git.", "zip.", "pg.", "digest.", "compare.", "rollout."].iter()
             .any(|p| s.starts_with(p) && s.len() > p.len());
         let mut used = std::collections::BTreeSet::new();
         for f in std::fs::read_dir(format!("{}/src", env!("CARGO_MANIFEST_DIR"))).unwrap() {
@@ -204,7 +205,7 @@ mod tests {
         for l in CONFIGS.iter().step_by(2) {
             assert_eq!(en, names(l), "{}", l);
         }
-        assert_eq!(en.0, vec!["info", "migrate", "plan", "prepare", "snapshot"]);
+        assert_eq!(en.0, vec!["diff", "info", "migrate", "plan", "prepare", "snapshot"]);
         assert!(!en.1.iter().any(|a| a.contains("licen") || a == "email" || a == "subscribe"), "{:?}", en.1);
     }
 }

@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! sge-mysql: sge's core for MySQL, through sqlx (pure Rust); scripts by the mysql client
 use sge::xdb::mysql::Mysql;
 use sge::xdb_cli;

@@ -5,6 +5,10 @@ The relational database schema management tool.
 
 ### TODO
 
+- 00 - after Monty (rppd): a schema rollout across nodes (owner, 2026-12-01) - a backward-compatible
+  difference does not fail: a new source column ignored until the node's sge action completes,
+  the changes analysed for compatibility, nodes switched to spare. sge's part built (2.6.0,
+  `sge diff`, the snapshot's indexes and mark; not published); YT Cluster's open: [rollout.md](rollout.md)
 - Add SQLite and MySQL as targets beside PostgreSQL (owner, 2026-11-17): the schema definition, its
   diff and deploy, the history table and the scripts on each - their dialects and catalogs
   (MySQL's information_schema). In schema_guard_tokio 2.4 now (2026-11-19), sge's features `sqlite`

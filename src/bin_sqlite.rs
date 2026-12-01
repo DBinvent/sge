@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! sge-sqlite: sge's core for SQLite, through turso (embedded, as yt-lite uses it); scripts by sqlite3
 use sge::xdb::sqlite::Sqlite;
 use sge::xdb_cli;

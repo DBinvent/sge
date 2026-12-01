@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! [compare] Two databases' schemas compared table by table, column by column: what a data diff of them
 //! needs to know first. diff_data (data-diff) compares the data only and leaves the schemas to sge: a
 //! comprehensive diff, schema and data, is this compare, then diff_data's for the data.

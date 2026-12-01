@@ -1,3 +1,4 @@
+# sge-mark: {"version":"1.2"}
 source: postgres.$VERSION
 database:
 - schemaName: public

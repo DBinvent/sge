@@ -1,6 +1,8 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 #![forbid(unsafe_code)]
 extern crate slog;
 
+mod banner;
 use clap::builder::PossibleValuesParser;
 use clap::parser::ValueSource;
 use clap::{Arg, ArgAction, ArgMatches, Command};
@@ -18,9 +20,7 @@ use sge::i18n::message;
 async fn main() {
     // [banner] DBinvent's, on a console run only - stderr is a terminal - so piped
     // output, logs and `sge -V` (build.sh reads it) stay as they were
-    if std::io::IsTerminal::is_terminal(&std::io::stderr()) {
-        eprint!("{}", banner());
-    }
+    banner::show("Schema Guard Enterprise");
     std::process::exit(run(std::env::args_os()).await)
 }
 
@@ -67,9 +67,9 @@ where
             cfg.insert(ks, v.as_str());
         }
     }
-    // [superset] a snapshot's ZIP on standard output, [plan] plan's Markdown: the log
-    // goes to standard error
-    if cmd == "plan" || (cfg.get("out_format").to_lowercase() == "superset" && cfg.get_opt("snapshot_to").is_none()) {
+    // [superset] a snapshot's ZIP on standard output, [plan] plan's Markdown, [rollout] diff's
+    // file: the log goes to standard error
+    if cmd == "plan" || cmd == "diff" || (cfg.get("out_format").to_lowercase() == "superset" && cfg.get_opt("snapshot_to").is_none()) {
         cfg.log_to_stderr();
     }
     match act(cmd.as_str(), cfg).await {
@@ -191,61 +191,16 @@ async fn act(cmd: &str, cfg: ConfigMap, ) -> Result<(), String> {
         "plan" => sge::plan(cfg, &log).await,
         "snapshot" => sge::load(true, cfg, &log).await,
         "info" => sge::load(false, cfg, &log).await,
+        "diff" => sge::diff(cfg, &log).await,
         // clap refuses a command it does not define before act() is reached: this is one
         // defined in i18n/*_clc.yaml and not handled here
         c => Err(message("main.unknown_command", &[("cmd", c)])),
     }
 }
 
-/// [banner] The DBinvent logo in ASCII, drawn after dbinvent.com's: a D of D's and a
-/// B of B's, and "invent" under them in smaller lowercase letters of their own
-const LOGO: [&str; 16] = [
-    "DDDDDDDDDDDD     BBBBBBBBBBBBB  ",
-    "DDDDDDDDDDDDDD   BBBBBBBBBBBBBB ",
-    "DDDDD    DDDDDD  BBBBB    BBBBB ",
-    "DDDDD     DDDDD  BBBBB    BBBBB ",
-    "DDDDD     DDDDD  BBBBBBBBBBBBB  ",
-    "DDDDD     DDDDD  BBBBB     BBBBB",
-    "DDDDD    DDDDDD  BBBBB     BBBBB",
-    "DDDDDDDDDDDDDD   BBBBBBBBBBBBBBB",
-    "DDDDDDDDDDDD     BBBBBBBBBBBBBB ",
-    "                                ",
-    "i                            t  ",
-    "                             t  ",
-    "i  nnn   v   v   ee   nnn    ttt",
-    "i  n  n  v   v  eeee  n  n   t  ",
-    "i  n  n   v v   e     n  n   t  ",
-    "i  n  n    v     eee  n  n    tt",
-];
-
-/// [banner] The product and its version, "Powered by" the logo, and the slogan under
-/// it - nothing beside the logo
-fn banner() -> String {
-    let mut b = format!("Schema Guard Enterprise {}\nPowered by\n\n", env!("CARGO_PKG_VERSION"));
-    for l in LOGO.iter() {
-        b.push_str(l.trim_end());
-        b.push('\n');
-    }
-    b.push_str("\nThe infinite-scale Postgres cluster and app server - check DBinvent.com\n");
-    b
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn banner_shows_the_product_the_logo_and_the_slogan() {
-        let b = banner();
-        let lines: Vec<&str> = b.lines().collect();
-        assert_eq!(lines[0], format!("Schema Guard Enterprise {}", env!("CARGO_PKG_VERSION")), "{}", b);
-        assert_eq!(lines[1], "Powered by", "{}", b);
-        assert!(b.contains("DDDDD") && b.contains("BBBBB") && b.contains("nnn"), "{}", b);
-        assert!(b.trim_end().ends_with("Postgres cluster and app server - check DBinvent.com"), "{}", b);
-        // every logo row a line of its own: nothing printed beside the logo
-        assert!(LOGO.iter().all(|l| l.len() == LOGO[0].len()), "{:?}", LOGO);
-        assert!(LOGO.iter().all(|l| lines.contains(&l.trim_end())), "{}", b);
-    }
 
     #[test]
     fn lazy_test() {
@@ -381,6 +336,27 @@ mod tests {
         }
         let e = act("bogus", cfg()).await.unwrap_err();
         assert!(e.starts_with("SGE-E030 ") && e.contains("bogus"), "{}", e);
+    }
+
+    /// [rollout] diff: two snapshot files make the diff file - no server asked; a file not
+    /// named, or not there, is said
+    #[tokio::test]
+    async fn diff_compares_two_snapshot_files() {
+        let dir = std::env::temp_dir().join(format!("sge-diff-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let snap = "database:\n- schemaName: app\n  tables:\n  - table:\n      tableName: t\n      columns:\n      - column: {name: id, type: int4}\n";
+        std::fs::write(dir.join("before.yaml"), snap).unwrap();
+        std::fs::write(dir.join("after.yaml"), snap.replace("int4", "int8")).unwrap();
+        let mut cfg = ConfigMap::load("").unwrap();
+        cfg.insert(&"diff_before".to_string(), &dir.join("before.yaml").to_string_lossy());
+        let e = act("diff", cfg.clone()).await.unwrap_err();
+        assert!(e.starts_with("SGE-E714 ") && e.contains("diff_after"), "{}", e);
+        cfg.insert(&"diff_after".to_string(), &dir.join("none.yaml").to_string_lossy());
+        let e = act("diff", cfg.clone()).await.unwrap_err();
+        assert!(e.starts_with("SGE-E715 ") && e.contains("none.yaml"), "{}", e);
+        cfg.insert(&"diff_after".to_string(), &dir.join("after.yaml").to_string_lossy());
+        act("diff", cfg).await.unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
 }

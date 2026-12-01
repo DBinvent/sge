@@ -90,6 +90,9 @@ subcommands:
     - info:
         about: Return the deployment status and tag a version in JSON format. See '--info_format'.
         help: Return the deployment status and tag a version in JSON format. See '--info_format'.
+    - diff:
+        about: "Compare two snapshots, before a migration and after it: the diff file, and whether the change is backward compatible."
+        help: "Read the snapshots '--diff_before' and '--diff_after' - files 'sge snapshot' wrote in YAML, before a migration and after it, on a staging database - and write the diff file on standard output, the log on standard error: the versions each snapshot is marked with (its first line: the database's last V version and its R scripts' tag, from sge's history), whether the change is backward compatible and, a line each, what is not, the columns added to tables there before, and diff-doc-rs's patch. Compatible: a table, column, index added - a column nullable or with a default - a type widened, NOT NULL dropped. Not: a table or column dropped or renamed, a column added NOT NULL without a default, NOT NULL set, a type narrowed or changed, a primary key changed, a foreign key or a unique index added on columns there before. YT Cluster rolls a compatible change node by node. See rollout.md."
 args:
     - db_url:
         long: db_url
@@ -461,3 +464,11 @@ args:
         long: createlogdb_pwd
         takes_value: true
         help: DB user's password to use during 'Create LOGDB' step. If this is not set, then use logdb_sslxxx.
+    - diff_before:
+        long: diff_before
+        takes_value: true
+        help: "The snapshot before the migration, a file 'sge snapshot' wrote in YAML: compared by 'sge diff'."
+    - diff_after:
+        long: diff_after
+        takes_value: true
+        help: "The snapshot after the migration, a file 'sge snapshot' wrote in YAML: compared by 'sge diff'."

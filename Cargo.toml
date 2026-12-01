@@ -1,6 +1,6 @@
 [package]
 name = "schema_guard"
-version = "2.5.1"
+version = "2.6.0"
 authors = ["Vladimir Krinitsyn <v.krinitsyn@gmail.com>", "DBinvent <support@dbinvent.com>"]
 edition = "2018"
 license = "MIT"
@@ -143,6 +143,10 @@ schema_guard_tokio = { version = "^2.5.0", default-features = false, features = 
 # [compare] the data step of a comprehensive diff (dbm_compare.rs): diff_data, the library only - no
 # command line (clap). 0.4.1: its YAML is serde-saphyr's, as here, no serde_yaml (2026-11-11)
 diff_data = { version = "^0.4.1", default-features = false }
+# [rollout] a schema rollout's diff file (dbm_rollout.rs): diff-doc-rs's patch of two snapshots, the
+# library only - no messages of its own (i18n). It turns on serde_json's arbitrary_precision, as in
+# ytserv's build of this crate: sge's code keeps no serde_json number out of JSON
+diff_doc = { version = "^1.1.0", default-features = false }
 
 #postgres-openssl = { version = "^0.5.0", optional = true }
 #openssl = { version = "^0.10.33", optional = true }

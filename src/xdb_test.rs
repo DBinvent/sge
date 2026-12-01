@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! [xdb] sge-sqlite's and sge-mysql's core: the file order, what runs again, the history table on
 //! each, a run on SQLite (in a temp file, its scripts through turso - no sqlite3 needed), and a
 //! snapshot that deploys back as it was. A live MySQL run: tests/xdb_mysql.rs (SG_MYSQL_URL).

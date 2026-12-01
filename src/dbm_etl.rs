@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Display;
 use std::{fmt, fs};

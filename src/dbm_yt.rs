@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! [yt] What YT Cluster uses of sge, and only YT Cluster: **not a public API**. It is not
 //! covered by the crate's version, so it can change in any release, a patch included.
 //!

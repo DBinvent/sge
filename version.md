@@ -1,1 +1,1 @@
-2.5.1 - --schema_deploy's help: a table's security deployed in the migration's mode; builds on sqlparser 0.64
+2.6.0 - [rollout] `sge diff`: two snapshots' diff file (diff-doc-rs), marked with their V version and R tag, and whether the change is backward compatible; a snapshot writes its indexes and starts with its mark; the banner shows dbinvent.com's logo

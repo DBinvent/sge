@@ -95,6 +95,9 @@ subcommands:
     - info:
         about: "デプロイの状態とバージョンのタグを JSON 形式で返します。'--info_format' を参照してください。"
         help: "デプロイの状態とバージョンのタグを JSON 形式で返します。'--info_format' を参照してください。"
+    - diff:
+        about: "マイグレーション前後の二つのスナップショットを比較：差分ファイルと、変更が後方互換かどうか。"
+        help: "スナップショット '--diff_before' と '--diff_after'（ステージングのデータベースで、マイグレーションの前と後に 'sge snapshot' が YAML で書いたファイル）を読み、差分ファイルを標準出力に、ログを標準エラーに書きます：各スナップショットの印のバージョン（最初の行：sge の履歴からのデータベースの最後の V バージョンと R スクリプトのタグ）、変更が後方互換かどうかと、互換でない点を一行ずつ、既存のテーブルに追加された列、そして diff-doc-rs のパッチ。互換：テーブル、列、インデックスの追加（NULL 可またはデフォルトのある列）、型の拡張、NOT NULL の削除。非互換：テーブルや列の削除や名前の変更、デフォルトのない NOT NULL の列の追加、NOT NULL の設定、型の縮小や変更、主キーの変更、既存の列への外部キーや一意インデックスの追加。YT Cluster は互換な変更をノードごとに展開します。rollout.md を参照。"
 args:
     - db_url:
         long: db_url
@@ -466,3 +469,11 @@ args:
         long: createlogdb_pwd
         takes_value: true
         help: "'Create LOGDB' ステップで使うユーザーのパスワード。未設定なら logdb_sslxxx を使います。"
+    - diff_before:
+        long: diff_before
+        takes_value: true
+        help: "マイグレーション前のスナップショット、'sge snapshot' が YAML で書いたファイル：'sge diff' が比較します。"
+    - diff_after:
+        long: diff_after
+        takes_value: true
+        help: "マイグレーション後のスナップショット、'sge snapshot' が YAML で書いたファイル：'sge diff' が比較します。"
