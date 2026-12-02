@@ -1,0 +1,26 @@
+# A YT Cluster of three for e2e/run.sh: the published image dbinvent/yt (YT_IMAGE), PostgreSQL 18
+# and ytserv in each node, their PostgreSQL on this host's ports 5441-5443. Nothing is kept: no
+# volume outlives the run.
+x-yt: &yt
+  image: ${YT_IMAGE:-dbinvent/yt:1.21}
+  environment:
+    POSTGRES_PASSWORD: e2e
+    YT_PEERS: yt1 yt2 yt3
+    YT_CLUSTER: 6b1d3c7e-2f4a-4e8b-9c0d-1a2b3c4d5e6f
+
+services:
+  yt1:
+    <<: *yt
+    container_name: sge-e2e-yt1
+    hostname: yt1
+    ports: ["5441:5432"]
+  yt2:
+    <<: *yt
+    container_name: sge-e2e-yt2
+    hostname: yt2
+    ports: ["5442:5432"]
+  yt3:
+    <<: *yt
+    container_name: sge-e2e-yt3
+    hostname: yt3
+    ports: ["5443:5432"]

@@ -1,0 +1,19 @@
+database:
+  - schemaName: public
+    tables:
+      - table:
+          tableName: users
+          columns:
+            - column:
+                name: id
+                type: bigserial
+                constraint:
+                  primaryKey: true
+            - column:
+                name: email
+                type: varchar(80)
+                constraint:
+                  nullable: false
+                index:
+                  name: users_email_key
+                  unique: true

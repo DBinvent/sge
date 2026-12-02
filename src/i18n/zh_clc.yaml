@@ -448,6 +448,15 @@ args:
         default_value: "false"
         help: "若 db_name/logdb_name 不存在，则创建数据库：使用相同凭据，通过 postgres 数据库创建"
         possible_values: [yes, no, ok, y, "1", "true", "false"]
+    - yt_cluster:
+        long: yt_cluster
+        default_value: "false"
+        help: "YT Cluster：读取集群的 SchemaGuard 选项（其配置表 yt_config_table 中的 C sg_migration 行），并按其应用 YAML 模式文件"
+        possible_values: [yes, no, ok, y, "1", "true", "false"]
+    - yt_config_table:
+        long: yt_config_table
+        takes_value: true
+        help: "YT Cluster：集群的配置表，配合 yt_cluster 读取。默认 public.yt_config"
     - verbose:
         long: verbose
         default_value: "false"

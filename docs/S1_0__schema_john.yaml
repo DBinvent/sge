@@ -10,17 +10,14 @@ database:
                 name: id
                 type: serial
             - column:
-                name: name
-                type: varchar(60)
-            - column:
-                name: code
-                type: varchar(3)
-            - column:
                 name: tr
                 type: int
                 constraint:
                   foreignKey:
                     references: test_ref_table
+            - column:
+                name: code
+                type: varchar(3)
 
       - table:
           tableName: test_ref_table

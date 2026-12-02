@@ -1,0 +1,64 @@
+name: e2e
+
+# [e2e] End to end, as a user runs it: the built sge, sge-sqlite and sge-mysql on real databases
+# in Docker - every example on a fresh PostgreSQL 14, a schema rolled across a YT Cluster of three
+# nodes from the published image dbinvent/yt by the cluster's own options, `sge diff` of their
+# snapshots, SQLite and MySQL (e2e/run.sh says what is asserted). Daily too: a new image is
+# tested against the code here.
+#
+# One line coverage of it all: `cargo test` and the binaries the e2e runs are built for coverage
+# (cargo llvm-cov show-env), and one report covers both. The gate starts at 85% of the lines
+# (the unit and integration tests measure 93% by hand, tests/README.md).
+on:
+  push:
+    branches-ignore: ["dependabot/**"]   # their pull request runs it
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "50 7 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14   # an estimate of 9 min, a cold build, + 50%
+    env:
+      YT_IMAGE: dbinvent/yt:1.21
+      E2E_WORK: ${{ github.workspace }}/e2e-work
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      # the PostgreSQL server binaries, each integration test initdb's its own (as coverage.yml);
+      # the clients the e2e runs: psql and pg_dump, sqlite3, mysql
+      - run: sudo apt-get update && sudo apt-get install -y postgresql sqlite3 mysql-client
+      - run: |
+          docker pull -q "$YT_IMAGE"
+          docker pull -q postgres:14
+          docker pull -q mysql:8.4
+      # one step, so the coverage environment holds from the build to the report
+      - name: the tests and the end to end, built for coverage
+        run: |
+          source <(cargo llvm-cov show-env --export-prefix)
+          cargo llvm-cov clean --workspace
+          cargo test --no-fail-fast
+          cargo build --bins --features sqlite,mysql
+          e2e/run.sh
+          cargo llvm-cov report --lcov --output-path lcov-e2e.info
+          cargo llvm-cov report --summary-only | tail -3
+      - name: coverage check, unit and end to end, 85% of the lines
+        run: |
+          source <(cargo llvm-cov show-env --export-prefix)
+          cargo llvm-cov report --summary-only --fail-under-lines 85 | tail -1
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-logs
+          path: e2e-work/
+          if-no-files-found: ignore

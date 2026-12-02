@@ -448,6 +448,15 @@ args:
         default_value: "false"
         help: "db_name/logdb_name が存在しなければデータベースを作成します。同じ認証情報で postgres データベース経由で作成します"
         possible_values: [yes, no, ok, y, "1", "true", "false"]
+    - yt_cluster:
+        long: yt_cluster
+        default_value: "false"
+        help: "YT Cluster: クラスタの SchemaGuard オプション (設定テーブル yt_config_table の C sg_migration 行) を読み、それに従って YAML スキーマファイルを適用します"
+        possible_values: [yes, no, ok, y, "1", "true", "false"]
+    - yt_config_table:
+        long: yt_config_table
+        takes_value: true
+        help: "YT Cluster: クラスタの設定テーブル。yt_cluster で読みます。既定は public.yt_config"
     - verbose:
         long: verbose
         default_value: "false"

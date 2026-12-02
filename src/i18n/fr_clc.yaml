@@ -448,6 +448,15 @@ args:
         default_value: "false"
         help: "Crée la base si db_name/logdb_name n'existe pas : avec les mêmes identifiants, via la base postgres"
         possible_values: [yes, no, ok, y, "1", "true", "false"]
+    - yt_cluster:
+        long: yt_cluster
+        default_value: "false"
+        help: "YT Cluster : lit les options SchemaGuard du cluster - la ligne C sg_migration de sa table de configuration (yt_config_table) - et applique les fichiers de schéma YAML selon elles"
+        possible_values: [yes, no, ok, y, "1", "true", "false"]
+    - yt_config_table:
+        long: yt_config_table
+        takes_value: true
+        help: "YT Cluster : la table de configuration du cluster, lue avec yt_cluster. Par défaut public.yt_config"
     - verbose:
         long: verbose
         default_value: "false"

@@ -135,6 +135,45 @@ async fn a_directory_runs_on_sqlite_once_and_a_failure_is_kept_and_stops() {
     let _ = std::fs::remove_dir_all(d);
 }
 
+/// sge-sqlite's target whose history table has a statement to plan every time, as MySQL's has
+#[cfg(feature = "sqlite")]
+struct Drift(TestSqlite);
+
+#[cfg(feature = "sqlite")]
+impl Target for Drift {
+    async fn source(&mut self) -> Result<Source, String> { self.0.source().await }
+    async fn deploy(&mut self, y: Yaml, file: &str, plan: bool) -> Result<Vec<String>, String> {
+        let mut st = self.0.deploy(y, file, plan).await?;
+        if plan && file == "hl_table.yaml" {
+            st.push("ALTER TABLE sge_history (a change its deploy names each time)".into());
+        }
+        Ok(st)
+    }
+    async fn run_script(&mut self, path: &Path) -> Result<(), String> { self.0.run_script(path).await }
+    async fn exec(&mut self, sql: &str) -> Result<(), String> { self.0.exec(sql).await }
+    async fn history(&mut self) -> Result<Vec<(String, String, bool)>, String> { self.0.history().await }
+    async fn info(&mut self) -> Result<InfoSchemaType, String> { self.0.info().await }
+}
+
+/// [plan] A plan after a run names no file again, though the history table's deploy plans a
+/// statement (MySQL's): the history is read where the table is
+#[cfg(feature = "sqlite")]
+#[tokio::test]
+async fn a_plan_after_a_run_names_nothing_though_the_history_table_plans_a_change() {
+    let d = dir("drift", &[("S1__a.yaml", SCHEMA), ("V1_1__data.sql", "INSERT INTO users (email) VALUES ('a@x.com');")]);
+    let file = d.join("app.db").to_string_lossy().to_string();
+    let mut t = Drift(TestSqlite(sqlite::Sqlite { path: file, attach: vec![], client: "sqlite3".into() }));
+    let o = Opts { dir: d.clone(), ..Opts::default() };
+    let before = run(&mut t, &Opts { plan: true, ..o.clone() }).await.unwrap();
+    assert!(before.iter().any(|r| r.0 == HISTORY && r.1.starts_with("made: ")), "{:?}", before);
+    assert!(before.iter().any(|r| r.0 == "V1_1__data.sql"), "before the run the plan names it: {:?}", before);
+    run(&mut t, &o).await.unwrap();
+    let after = run(&mut t, &Opts { plan: true, ..o.clone() }).await.unwrap();
+    assert!(after.iter().all(|r| r.0 == HISTORY), "after the run the plan names no file: {:?}", after);
+    assert!(after[0].1.starts_with("changed: 1 statement(s)"), "{:?}", after);
+    let _ = std::fs::remove_dir_all(d);
+}
+
 #[cfg(feature = "sqlite")]
 #[tokio::test]
 async fn a_snapshot_deploys_back_as_it_was() {

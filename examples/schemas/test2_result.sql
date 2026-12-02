@@ -1,5 +1,21 @@
+
+
+
+
+
+
+
+ALTER SCHEMA public OWNER TO postgres;
+
+
 CREATE SCHEMA test_schema;
+
+
 ALTER SCHEMA test_schema OWNER TO postgres;
+
+
+
+
 CREATE TABLE public.sge_history (
     id integer NOT NULL,
     source character varying(250) NOT NULL,
@@ -19,7 +35,20 @@ CREATE TABLE public.sge_history (
     times integer DEFAULT 1 NOT NULL,
     size bigint DEFAULT 0 NOT NULL
 );
+
+
 ALTER TABLE public.sge_history OWNER TO postgres;
+
+
+
+
+
+
+
+
+
+
+
 CREATE SEQUENCE public.sge_history_id_seq
     AS integer
     START WITH 1
@@ -27,14 +56,25 @@ CREATE SEQUENCE public.sge_history_id_seq
     NO MINVALUE
     NO MAXVALUE
     CACHE 1;
-ALTER TABLE public.sge_history_id_seq OWNER TO postgres;
+
+
+ALTER SEQUENCE public.sge_history_id_seq OWNER TO postgres;
+
+
 ALTER SEQUENCE public.sge_history_id_seq OWNED BY public.sge_history.id;
+
+
+
 CREATE TABLE test_schema.test_ref_table (
     id integer NOT NULL,
     test character varying(20),
     extra character varying(250)
 );
+
+
 ALTER TABLE test_schema.test_ref_table OWNER TO postgres;
+
+
 CREATE SEQUENCE test_schema.test_ref_table_id_seq
     AS integer
     START WITH 1
@@ -42,14 +82,25 @@ CREATE SEQUENCE test_schema.test_ref_table_id_seq
     NO MINVALUE
     NO MAXVALUE
     CACHE 1;
-ALTER TABLE test_schema.test_ref_table_id_seq OWNER TO postgres;
+
+
+ALTER SEQUENCE test_schema.test_ref_table_id_seq OWNER TO postgres;
+
+
 ALTER SEQUENCE test_schema.test_ref_table_id_seq OWNED BY test_schema.test_ref_table.id;
+
+
+
 CREATE TABLE test_schema.test_table (
     id integer NOT NULL,
     test character varying(250),
     tr integer
 );
+
+
 ALTER TABLE test_schema.test_table OWNER TO postgres;
+
+
 CREATE SEQUENCE test_schema.test_table_id_seq
     AS integer
     START WITH 1
@@ -57,13 +108,47 @@ CREATE SEQUENCE test_schema.test_table_id_seq
     NO MINVALUE
     NO MAXVALUE
     CACHE 1;
-ALTER TABLE test_schema.test_table_id_seq OWNER TO postgres;
+
+
+ALTER SEQUENCE test_schema.test_table_id_seq OWNER TO postgres;
+
+
 ALTER SEQUENCE test_schema.test_table_id_seq OWNED BY test_schema.test_table.id;
+
+
+
+
+
+
+
+
+
+
+
+
 ALTER TABLE ONLY public.sge_history
     ADD CONSTRAINT sge_history_pkey PRIMARY KEY (id);
+
+
+
 ALTER TABLE ONLY test_schema.test_ref_table
     ADD CONSTRAINT test_ref_table_pkey PRIMARY KEY (id);
+
+
+
 ALTER TABLE ONLY test_schema.test_table
     ADD CONSTRAINT test_table_pkey PRIMARY KEY (id);
+
+
+
 ALTER TABLE ONLY test_schema.test_table
-    ADD CONSTRAINT fk_test_schema_test_table_test_ref_table FOREIGN KEY (tr) REFERENCES test_schema.test_ref_table(id);
+    ADD CONSTRAINT fk_test_schema_test_table_test_ref_table_tr FOREIGN KEY (tr) REFERENCES test_schema.test_ref_table(id);
+
+
+
+REVOKE USAGE ON SCHEMA public FROM PUBLIC;
+GRANT ALL ON SCHEMA public TO PUBLIC;
+
+
+
+

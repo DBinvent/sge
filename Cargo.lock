@@ -844,9 +844,9 @@ dependencies = [
 
 [[package]]
 name = "diff_doc"
-version = "1.1.0"
+version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "307d2739b4e1d3d2ba1ac5714e1c349ee2f66869f3712f35c80c7b474ffaff82"
+checksum = "e856cdc8f2b98c7b625c6ff20b287aed99244217a4632b25428be5b004e99ea2"
 dependencies = [
  "roxmltree",
  "serde",
@@ -2925,9 +2925,9 @@ dependencies = [
 
 [[package]]
 name = "schema_guard_tokio"
-version = "2.6.0"
+version = "2.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e0f08712df51681e9f8f5ec8815055c809f463b17a8ab0b035f503de1193f00e"
+checksum = "cd9c7329f15baa88a751d8b38a762b122f3f522f070ffd64c7c04fd8a3aa0d31"
 dependencies = [
  "lazy_static",
  "regex",
@@ -2940,6 +2940,12 @@ dependencies = [
  "tokio",
  "tokio-postgres",
  "turso",
+ "turso_core",
+ "turso_ext",
+ "turso_macros",
+ "turso_parser",
+ "turso_sdk_kit",
+ "turso_sdk_kit_macros",
  "yaml-rust2",
 ]
 

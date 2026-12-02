@@ -257,14 +257,20 @@ pub async fn run<T: Target>(t: &mut T, opts: &Opts) -> Result<Report, String> {
     let files = scripts(&opts.dir, opts.target.as_ref())?;
     let mut report = Vec::new();
     let hist = t.deploy(history_schema(&source)?, "hl_table.yaml", opts.plan).await?;
+    // [plan] What ran, from the history table where it is: a plan of its deploy saying something
+    // does not mean the table is missing - on MySQL it names a statement every time, and a plan
+    // after a run said every file would run again. A plan reads it, the table not there is none
+    let past = if opts.plan { t.history().await.ok() } else { Some(t.history().await?) };
     if opts.plan && !hist.is_empty() {
-        report.push((HISTORY.to_string(), format!("made: {} statement(s)", hist.len())));
+        let mut w = format!("{}: {} statement(s)", if past.is_some() { "changed" } else { "made" }, hist.len());
+        if opts.verbose {
+            for x in &hist { w.push_str(&format!("\n    {}", x)); }
+        }
+        report.push((HISTORY.to_string(), w));
     }
     let mut last: HashMap<String, Ran> = HashMap::new();
-    if !(opts.plan && !hist.is_empty()) {
-        for (src, sum, ok) in t.history().await? {
-            last.insert(src, Ran { checksum: sum, ok });
-        }
+    for (src, sum, ok) in past.unwrap_or_default() {
+        last.insert(src, Ran { checksum: sum, ok });
     }
     for s in &files {
         match decide(s, last.get(&s.name)) {

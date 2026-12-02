@@ -16,7 +16,7 @@ diff -B test_result.yaml test_result.out.yaml
 
 echo
 echo "Dumping schema into SQL file:>  pg_dump -s -h "
-pg_dump -s -h localhost -p $1 -U postgres | grep -Ev "\-\-|SET|COMMENT ON|pg_catalog.set_config" > test_result.out.sql
+pg_dump -s -h localhost -p $1 -U postgres | grep -Ev "\-\-|SET|COMMENT ON|pg_catalog.set_config|^\\\\(un)?restrict " > test_result.out.sql
 
 echo "Comparing SQL files: diff output vs expected"
 diff -B test_result.sql test_result.out.sql

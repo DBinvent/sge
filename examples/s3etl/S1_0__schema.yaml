@@ -20,8 +20,7 @@ database:
             - column:
                 name: tr
                 type: int
-          etl:
-            file: D2__test.csv
+          data_file: D2__test.csv
 
       - table:
           tableName: test_ref_table
@@ -36,5 +35,4 @@ database:
             - column:
                 name: test
                 type: varchar(20)
-          etl:
-            file: D1__test_ref.csv
+          data_file: D1__test_ref.csv

@@ -13,7 +13,7 @@ DB_PORT=$1 \
 
 echo
 echo "Dumping the schema in SQL format:>  pg_dump -s -h "
-pg_dump -s -h localhost -U postgres -p $1 | grep -Ev "\-\-|SET|COMMENT ON|pg_catalog.set_config" > test_result.out.sql
+pg_dump -s -h localhost -U postgres -p $1 | grep -Ev "\-\-|SET|COMMENT ON|pg_catalog.set_config|^\\\\(un)?restrict " > test_result.out.sql
 
 echo "Comparing SQL files: diff output vs expected"
 diff -B test_result.sql test_result.out.sql

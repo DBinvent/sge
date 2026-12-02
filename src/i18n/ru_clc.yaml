@@ -443,6 +443,15 @@ args:
         default_value: "false"
         help: "Создать базу, если db_name/logdb_name не существует: она создаётся с теми же учётными данными через базу postgres"
         possible_values: [yes, no, ok, y, "1", "true", "false"]
+    - yt_cluster:
+        long: yt_cluster
+        default_value: "false"
+        help: "YT Cluster: читать параметры SchemaGuard кластера - строку C sg_migration его таблицы настроек (yt_config_table) - и применять по ним YAML-файлы схемы"
+        possible_values: [yes, no, ok, y, "1", "true", "false"]
+    - yt_config_table:
+        long: yt_config_table
+        takes_value: true
+        help: "YT Cluster: таблица настроек кластера, читается при yt_cluster. По умолчанию public.yt_config"
     - verbose:
         long: verbose
         default_value: "false"

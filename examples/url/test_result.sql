@@ -1,3 +1,15 @@
+
+
+
+
+
+
+
+ALTER SCHEMA public OWNER TO postgres;
+
+
+
+
 CREATE TABLE public.sge_history (
     id integer NOT NULL,
     source character varying(250) NOT NULL,
@@ -17,7 +29,20 @@ CREATE TABLE public.sge_history (
     times integer DEFAULT 1 NOT NULL,
     size bigint DEFAULT 0 NOT NULL
 );
+
+
 ALTER TABLE public.sge_history OWNER TO postgres;
+
+
+
+
+
+
+
+
+
+
+
 CREATE SEQUENCE public.sge_history_id_seq
     AS integer
     START WITH 1
@@ -25,7 +50,26 @@ CREATE SEQUENCE public.sge_history_id_seq
     NO MINVALUE
     NO MAXVALUE
     CACHE 1;
-ALTER TABLE public.sge_history_id_seq OWNER TO postgres;
+
+
+ALTER SEQUENCE public.sge_history_id_seq OWNER TO postgres;
+
+
 ALTER SEQUENCE public.sge_history_id_seq OWNED BY public.sge_history.id;
+
+
+
+
+
+
 ALTER TABLE ONLY public.sge_history
     ADD CONSTRAINT sge_history_pkey PRIMARY KEY (id);
+
+
+
+REVOKE USAGE ON SCHEMA public FROM PUBLIC;
+GRANT ALL ON SCHEMA public TO PUBLIC;
+
+
+
+

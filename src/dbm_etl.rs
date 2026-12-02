@@ -482,9 +482,11 @@ impl Etl {
                     let file = format!("{}{}", self.dir, data_file);
                     let update = match self.rule {
                         EtlRule::Ignore => {
+                            // that table's file only: the other tables' files load (`apply`) - a
+                            // return here dropped every file, the ones listed before it too
                             if !Path::new(file.as_str()).exists() {
                                 warn!(log, "{}", tr!("etl.ignore_missing", table = yt.table_name, file = file));
-                                return Ok(false);
+                                continue;
                             }
                             false
                         }

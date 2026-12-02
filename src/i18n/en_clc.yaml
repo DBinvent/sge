@@ -443,6 +443,15 @@ args:
         default_value: "false"
         help: Create DB if the db_name/logdb_name does not exist, then it will try to create with the same credentials with db postgres
         possible_values: [yes, no, ok, y, "1", "true", "false"]
+    - yt_cluster:
+        long: yt_cluster
+        default_value: "false"
+        help: "YT Cluster: read the cluster's SchemaGuard options - the C sg_migration row of its config table (yt_config_table) - and apply YAML schema files by them"
+        possible_values: [yes, no, ok, y, "1", "true", "false"]
+    - yt_config_table:
+        long: yt_config_table
+        takes_value: true
+        help: "YT Cluster: the cluster's config table, read with yt_cluster. Default public.yt_config"
     - verbose:
         long: verbose
         default_value: "false"

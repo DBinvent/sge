@@ -21,6 +21,10 @@
 /tests/*.license
 **/*.out
 **/*.out.*
+# the sp example copies its versions of the R script in here as it runs
+/examples/sp/R1__sp.sql
+# the etl example exports this one as it runs (its step 2), then loads it
+/examples/etl/D1__test_schema_test_copy.csv
 **/dump.*
 **/empty.result
 /keys/

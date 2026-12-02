@@ -22,7 +22,7 @@ diff -B test1_result.yaml test1_result.out.yaml
 
 echo
 echo "Dumping schema version 1 in SQL format:>  pg_dump -s -h "
-pg_dump -s -h localhost -p $1 -U postgres | grep -Ev "\-\-|SET|COMMENT ON|pg_catalog.set_config" > test1_result.out.sql
+pg_dump -s -h localhost -p $1 -U postgres | grep -Ev "\-\-|SET|COMMENT ON|pg_catalog.set_config|^\\\\(un)?restrict " > test1_result.out.sql
 
 echo "Comparing SQL files: diff output vs expected"
 diff -B test1_result.sql test1_result.out.sql
@@ -44,7 +44,7 @@ diff -B test2_result.yaml test2_result.out.yaml
 
 echo
 echo "Dumping schema version 2 in SQL format:>  pg_dump -s -h "
-pg_dump -s -h localhost -p $1 -U postgres | grep -Ev "\-\-|SET|COMMENT ON|pg_catalog.set_config" > test2_result.out.sql
+pg_dump -s -h localhost -p $1 -U postgres | grep -Ev "\-\-|SET|COMMENT ON|pg_catalog.set_config|^\\\\(un)?restrict " > test2_result.out.sql
 
 echo "Comparing SQL files: diff output vs expected"
 diff -B test2_result.sql test2_result.out.sql

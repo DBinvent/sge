@@ -448,6 +448,15 @@ args:
         default_value: "false"
         help: "Legt die Datenbank an, wenn db_name/logdb_name nicht existiert: mit denselben Zugangsdaten über die Datenbank postgres"
         possible_values: [yes, no, ok, y, "1", "true", "false"]
+    - yt_cluster:
+        long: yt_cluster
+        default_value: "false"
+        help: "YT Cluster: liest die SchemaGuard-Optionen des Clusters - die Zeile C sg_migration seiner Konfigurationstabelle (yt_config_table) - und wendet YAML-Schemadateien danach an"
+        possible_values: [yes, no, ok, y, "1", "true", "false"]
+    - yt_config_table:
+        long: yt_config_table
+        takes_value: true
+        help: "YT Cluster: die Konfigurationstabelle des Clusters, gelesen mit yt_cluster. Standard public.yt_config"
     - verbose:
         long: verbose
         default_value: "false"

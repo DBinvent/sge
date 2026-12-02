@@ -17,5 +17,4 @@ database:
             - column:
                 name: test
                 type: varchar(250)
-          etl:
-            file: test.csv
+          data_file: test.csv

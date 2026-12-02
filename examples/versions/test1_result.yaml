@@ -1,9 +1,12 @@
+# sge-mark: {"version":"1.0"}
+source: postgres.14
 database:
 - schemaName: public
   owner: postgres
   tables:
   - table:
       tableName: sge_history
+      description: The schema deployment log
       columns:
       - column:
           name: id
@@ -21,9 +24,10 @@ database:
           type: varchar(250)
       - column:
           name: source_type
-          type: bpchar
+          type: bpchar(1)
           constraint:
             nullable: false
+          description: "P: Pre-Deploy, S: Schema, V: Version, R: Re-Runnable, A: After-Migrate"
       - column:
           name: version
           type: varchar(80)
@@ -56,28 +60,29 @@ database:
       - column:
           name: ok
           type: bool
-          defaultValue: 'false'
+          defaultValue: "false"
           constraint:
             nullable: false
+          description: Successful execution of the script
       - column:
           name: msg
           type: varchar(250)
       - column:
           name: took_sec
           type: int8
-          defaultValue: '0'
+          defaultValue: "0"
           constraint:
             nullable: false
       - column:
           name: times
           type: int4
-          defaultValue: '1'
+          defaultValue: "1"
           constraint:
             nullable: false
       - column:
           name: size
           type: int8
-          defaultValue: '0'
+          defaultValue: "0"
           constraint:
             nullable: false
       owner: postgres

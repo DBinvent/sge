@@ -1,0 +1,17 @@
+database:
+  - schemaName: public
+    tables:
+      - table:
+          tableName: t
+          columns:
+            - column:
+                name: id
+                type: int
+                constraint:
+                  primaryKey: true
+            - column:
+                name: name
+                type: varchar(10)
+            - column:
+                name: note
+                type: text
