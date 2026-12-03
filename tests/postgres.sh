@@ -52,7 +52,10 @@ done
 ./pg_isready -q -p "$3" -h "$wd" || { echo "Postgres$pver on port $3 did not start: $(tail -5 "$wd/postgres.log" 2>/dev/null)"; exit 1; }
 
 if [ $# -eq 5 ]; then
-  psql -p $3 -h $wd -c "ALTER USER $USER WITH PASSWORD '$5'" postgres
+  # the superuser initdb named after the OS user: $USER, else $LOGNAME, else `id -un` - as the
+  # tests' os_user(). cron sets no $USER: `ALTER USER  WITH` failed every integration test there
+  su_name="${USER:-${LOGNAME:-$(id -un)}}"
+  psql -p $3 -h $wd -c "ALTER USER \"$su_name\" WITH PASSWORD '$5'" postgres
 fi
 
 ;;

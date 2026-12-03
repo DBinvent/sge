@@ -1,1 +1,1 @@
-2.6.0 - [rollout] `sge diff`: two snapshots' diff file (diff-doc-rs), marked with their V version and R tag, and whether the change is backward compatible; a snapshot writes its indexes and starts with its mark; the banner shows dbinvent.com's logo
+2.6.1 - rollout.md: YT Cluster's part of the schema rollout - diff, verdict, gate while open; the tests' PostgreSQL with no $USER

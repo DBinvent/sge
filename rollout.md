@@ -8,7 +8,7 @@ its source in a backward-compatible way does not fail -
 2. the changes analysed for backward compatibility first;
 3. nodes switched to spare while their schema rolls out.
 
-Designed 2026-12-01 with the owner's answers (below); nothing is built yet. One document for the
+Designed 2026-12-01 with the owner's answers (below); built in sge 2.6.0 and YT Cluster (2026-12-02). One document for the
 whole change, a part per project; YT Cluster's own notes link here.
 
 ## Today
@@ -96,7 +96,7 @@ diff refused.
 
 diff-doc-rs is used as it is.
 
-## Built in sge (2.6.0, 2026-12-01, not published)
+## Built in sge (2.6.0, 2026-12-01, published 2026-12-02)
 
 - **The snapshot** (`sge snapshot`, and `snapshot_text` YT Cluster's checks call) writes each
   column's index - a schema file still: a column carries one, its strictest unique one (of the
@@ -130,5 +130,33 @@ diff-doc-rs is used as it is.
   and read back, the patch applied; on a database of the test's own, three migrations
   snapshotted, their marks, indexes and verdicts; `sge diff` on two files.
 
-Open: YT Cluster's part (the trial, the gate, the forced roll, the apply's drop at default)
-and its topology tests; publishing sge 2.6.0, which YT Cluster then builds on.
+## Built in YT Cluster (2026-12-02)
+
+Decided with the owner on the day: a CI's diff file travels among the roll's scripts; `yt:roll
+force` is the operator's word to force; the pause is ytserv refusing the write.
+
+- **The diff**, first found: `rollout-<version>.yaml` among the roll's scripts (the archive, the
+  folder, the commit; sge never takes it for a script - its scripts start with S, P, V or R); the
+  one kept from that roll's last verdict; else the trial - a follower that has not run the
+  version, the origin when it is one, paused by the leader's grant (refused below YT's
+  `min_cluster_size` participants),
+  its snapshots before and after the migration diffed with `dbm_rollout::diff`. A follower that
+  cannot pause for itself gives way to the next; the quorum ends the search.
+- **The verdict** before any other node runs: compatible - in turn as before; not - the
+  operator's row refused (what is not, and the staging advice); `yt:roll force` - all at once,
+  writes to the changed tables refused meanwhile. No diff and no follower to try it on: as not
+  compatible, forced pausing the whole database.
+- **The gate:** the cluster setting `sge_rollout`, held by every node before the first runs:
+  the columns the roll adds and the tables it pauses. A write setting an added column to
+  anything but its constant default (NULL when it has none) is refused where it is written; a
+  member without the column leaves it out of a row holding that default - the value it will
+  hold once migrated. NULL beside a DEFAULT is refused: there it would become the DEFAULT. Closed when the roll is on
+  every node; a halt lets the paused writes go; a refused roll's trial node stays paused until
+  forced on, or resumed by its operator.
+- **Where it does not judge:** a version some node has run already gets no gate - a leader catching up a node
+  that joined later, or a roll begun before the gate. A default that is an expression (`now()`,
+  a sequence) is never taken for the value a row holds: such a column is set once the roll ends.
+- Code: YT Cluster `ytserv/src/state/rollout.rs`, `sge_rollout.rs`; operators' notes:
+  `sge_worker.md` §5 "The gate"; tests: `rollout_test.rs`, yt-cluster-tests
+  `topology/38b_rollout.sh` (a compatible roll tried on a follower under writes, one refused by
+  its diff file and forced, one with no follower to try it on).
