@@ -34,9 +34,9 @@ async fn migration_log_db_tests3() -> Result<(), String> {
                     pg.cfg.insert(&"logdb_host".to_string(), "localhost");
                     pg.cfg.insert(&"logdb_port".to_string(), logpg.port.to_string().as_str());
                     pg.cfg.insert(&"logdb_name".to_string(), logpg.db_name.as_str());
-                    pg.cfg.insert(&"logdb_user".to_string(), env::var("USER").unwrap().as_str());
+                    pg.cfg.insert(&"logdb_user".to_string(), init::os_user().as_str());
                     pg.cfg.insert(&"logdb_password".to_string(), logpg.db_pwd.as_str());
-                    pg.cfg.insert(&"createlogdb_user".to_string(), env::var("USER").unwrap().as_str());
+                    pg.cfg.insert(&"createlogdb_user".to_string(), init::os_user().as_str());
                     pg.cfg.insert(&"createlogdb_pwd".to_string(), logpg.db_pwd.as_str());
 
                     info!(init::LOG, "starting split logging cases");

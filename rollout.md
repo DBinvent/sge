@@ -157,6 +157,6 @@ force` is the operator's word to force; the pause is ytserv refusing the write.
   that joined later, or a roll begun before the gate. A default that is an expression (`now()`,
   a sequence) is never taken for the value a row holds: such a column is set once the roll ends.
 - Code: YT Cluster `ytserv/src/state/rollout.rs`, `sge_rollout.rs`; operators' notes:
-  `sge_worker.md` §5 "The gate"; tests: `rollout_test.rs`, yt-cluster-tests
+  `sge_worker.md` §5 "The gate"; tests: `rollout_test.rs`, yt-cluster-lite/tests
   `topology/38b_rollout.sh` (a compatible roll tried on a follower under writes, one refused by
   its diff file and forced, one with no follower to try it on).
