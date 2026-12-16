@@ -27,7 +27,23 @@ jobs:
     steps:
       # pinned to a commit, like trivy-action in trivy.yml. Dependabot bumps the pin.
       # The token is apt.yml's, of the Docker Hub account dbinvent: Scout needs a login
-      - uses: docker/scout-action@b265cd48f8a1451d2680815b3e8dc4ed65ee16e7 # v1.30.0
+      # the action fetches its 187 MB binary from GitHub first: that download answers 403 now and then
+      # (2026-12-15, twice) - a second try after a minute; a CVE fails both, so the job still fails on one
+      - id: scan
+        continue-on-error: true
+        uses: docker/scout-action@b265cd48f8a1451d2680815b3e8dc4ed65ee16e7 # v1.30.0
+        with:
+          command: cves
+          image: registry://dbinvent/sge:latest
+          only-severities: critical,high
+          exit-code: true
+          summary: true
+          dockerhub-user: dbinvent
+          dockerhub-password: ${{ secrets.DOCKER_TOKEN }}
+      - if: steps.scan.outcome == 'failure'
+        run: sleep 60
+      - if: steps.scan.outcome == 'failure'
+        uses: docker/scout-action@b265cd48f8a1451d2680815b3e8dc4ed65ee16e7 # v1.30.0
         with:
           command: cves
           image: registry://dbinvent/sge:latest

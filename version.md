@@ -1,1 +1,1 @@
-2.6.2 - turso 0.9.0-pre.9 with schema_guard_tokio 2.6.3
+2.6.3 - no code change: a release also waits for its Docker image published and scanned

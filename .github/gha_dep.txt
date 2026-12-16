@@ -4,3 +4,5 @@ coverage
 e2e
 trivy
 sbom?
+Publish sge
+docker scout
