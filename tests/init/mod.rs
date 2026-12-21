@@ -146,7 +146,7 @@ pub fn prepare_db() -> Result<PgInstance, String> {
     // let work_dir = uuid();
     let work_dir = format!("{}/dd{}", TMP_TEST_DIR, uuid());
 
-    let port = pseudo_rnd(5555, 7777);
+    let port = free_port(5555, 7777);
     let db_name = format!("db{}", uuid());
     let db_pwd = uuid();
 
@@ -363,6 +363,27 @@ fn pseudo_rnd(min: u16, max: u16) -> u16 {
 	prc(min, max, min + pseudo_random as u16, 0)
 }
 
+/// [it] A port for a throwaway PostgreSQL: one this process has not handed out yet, and that
+/// nothing listens on now (a bind to it succeeds). The pseudo-random pick alone fell back to
+/// min + 1 for one value in 13, so two databases of one test met on 5556 and the second did
+/// not start ("Address already in use", the e2e lane of 2026-12-21)
+fn free_port(min: u16, max: u16) -> u16 {
+	lazy_static! {
+		static ref GIVEN: std::sync::Mutex<std::collections::HashSet<u16>> = Default::default();
+	}
+	let mut given = GIVEN.lock().unwrap_or_else(|e| e.into_inner());
+	let span = (max - min) as u32;
+	let start = pseudo_rnd(min, max) as u32;
+	for i in 0..span {
+		let port = min + ((start - min as u32 + i) % span) as u16;
+		if !given.contains(&port) && std::net::TcpListener::bind(("127.0.0.1", port)).is_ok() {
+			given.insert(port);
+			return port;
+		}
+	}
+	panic!("no free port from {} to {}", min, max);
+}
+
 #[inline]
 fn prc(min: u16, max: u16, r: u16, i: u16) -> u16 {
 	if i > 3 {
@@ -402,6 +423,26 @@ mod tests {
     #[test]
     fn test_test() {
 
+    }
+
+    /// [it] two databases of one process never get the same port, the fallback one included
+    #[test]
+    fn a_port_is_handed_out_once() {
+        let ports: Vec<u16> = (0..200).map(|_| free_port(5555, 7777)).collect();
+        let mut seen = std::collections::HashSet::new();
+        for p in &ports {
+            assert!((5555..7777).contains(p), "{} out of range", p);
+            assert!(seen.insert(*p), "{} handed out twice", p);
+        }
+    }
+
+    /// [it] a port something listens on is passed over
+    #[test]
+    fn a_busy_port_is_passed_over() {
+        let (p, _busy) = (7800..7900u16)
+            .find_map(|p| std::net::TcpListener::bind(("127.0.0.1", p)).ok().map(|l| (p, l)))
+            .expect("a free port to hold");
+        assert_ne!(free_port(p, p + 5), p, "the port held is not handed out");
     }
 
 }
