@@ -1,1 +1,1 @@
-2.6.3 - no code change: a release also waits for its Docker image published and scanned
+2.6.4 - dependencies raised: schema_guard_tokio 2.6.4
