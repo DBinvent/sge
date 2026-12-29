@@ -1230,6 +1230,11 @@ Boston,United States,\"4628910\"\"\"
     fn w_test() {
         let log = logger(true);
         let file = std::env::temp_dir().join(format!("{}.csv", uuid())).display().to_string();
+        #[cfg(feature = "tls")]
+        let file = "/tmp";
+        #[cfg(not(feature = "tls"))]
+        let file = std::env::temp_dir().display().to_string();
+        let file = format!("{}/{}.csv", file, uuid());
         let data = "r,active,starts_at,ends_at,cap\n\
 1,true,,,NULL\n\
 2,true,,,\\NULL\n\
