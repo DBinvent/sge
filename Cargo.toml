@@ -128,7 +128,7 @@ csv = "1.1.6"
 zip = { version = "^9.0", default-features = false, features = ["deflate-flate2"] }
 # ...whose flate2 comes with no backend: miniz_oxide, named here
 flate2 = { version = "^1.1", default-features = false, features = ["rust_backend"] }
-smallvec = "1.6.1"
+smallvec = "2.0.0"
 # the messages, in locales/*.yml: compiled in, each in every language - see src/i18n.rs.
 # (no i18n table name in brackets anywhere in this file: rust-i18n would read it as
 # its configuration)
