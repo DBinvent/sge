@@ -1232,7 +1232,7 @@ Boston,United States,\"4628910\"\"\"
         #[cfg(feature = "tls")]
         let file = "/tmp";
         #[cfg(not(feature = "tls"))]
-        let file = "./target";
+        let file = std::env::temp_dir().display().to_string();
         let file = format!("{}/{}.csv", file, uuid());
         let data = "r,active,starts_at,ends_at,cap\n\
 1,true,,,NULL\n\
@@ -1447,7 +1447,7 @@ Boston,United States,\"4628910\"\"\"
     fn the_databases_columns_shape_the_statements() {
         use schema_guard_tokio::loader::{PgColumnDfn, PgTable};
         let log = logger(false);
-        let file = format!("./target/{}.csv", uuid());
+        let file = format!("{}/{}.csv", std::env::temp_dir().display(), uuid());
         fs::write(&file, "id,code,name,note\n1,A,O'Brien,\n2,B,x,NULL\n").unwrap();
         let mut rdr = ReaderBuilder::new().from_path(&file).unwrap();
         let col = |name: &str, t: &str, pk: bool, nullable: bool, def: Option<&str>| PgColumnDfn {
